@@ -19,6 +19,7 @@ in
 {
   # Programs managed by their Home Manager modules are not repeated here.
   home.packages = with pkgs; [
+    awscli2
     coreutils
     gawk
     curl
