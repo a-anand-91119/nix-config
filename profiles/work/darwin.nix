@@ -21,6 +21,7 @@
   homebrew = {
     enable = host.manageHomebrew;
     brews = [
+      "graphviz"
       "k6"
       "mole"
     ];

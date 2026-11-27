@@ -4,6 +4,7 @@
   homebrew = {
     enable = host.manageHomebrew;
     brews = [
+      "graphviz"
       "gsed"
       "kubectl"
       "helm"
