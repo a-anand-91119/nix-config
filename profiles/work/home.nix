@@ -1,7 +1,9 @@
 { config, lib, pkgs, ... }:
 let
-  # Untracked, user-owned file of work-only aliases/functions; seeded once from a template.
-  workShellFile = "${config.home.homeDirectory}/.config/zsh/work.zsh";
+  # Shared shell customizations are tracked; only this machine's overrides are user-owned.
+  commonShellFile = "${config.home.homeDirectory}/.config/zsh/common.zsh";
+  customShellFile = "${config.home.homeDirectory}/.config/zsh/custom.zsh";
+  legacyWorkShellFile = "${config.home.homeDirectory}/.config/zsh/work.zsh";
 
   # Real executables, unlike aliases, are visible to Makefiles and scripts.
   docker = pkgs.writeShellScriptBin "docker" ''exec ${pkgs.podman}/bin/podman "$@"'';
@@ -23,6 +25,9 @@ in
     # macOS's per-user TMPDIR is stable, so this needs no running machine at shell startup.
     DOCKER_HOST = "unix://\${TMPDIR%/}/podman/podman-machine-default-api.sock";
   };
+
+  # The common layer is shared by machines; custom.zsh remains local to each one.
+  home.file.".config/zsh/common.zsh".source = ../../resources/zsh/common.zsh;
 
   home.packages = [
     # GitLab CLI for merge requests against the self-hosted instance.
@@ -62,18 +67,26 @@ in
     stt = "subl .";
   };
 
-  # Source the user-owned work shell file in every interactive shell, if present.
+  # Source shared customizations, then this machine's custom overrides.
   programs.zsh.initContent = lib.mkOrder 1200 ''
-    alias wedit='${"$"}{EDITOR:-vi} ${workShellFile}'
-    alias wreload='source ${workShellFile}'
-    [[ -r ${workShellFile} ]] && source ${workShellFile}
+    alias cedit='${"$"}{EDITOR:-vi} ${customShellFile}'
+    alias creload='source ${commonShellFile}; source ${customShellFile}'
+    alias commonreload='source ${commonShellFile}'
+    alias wedit='${"$"}{EDITOR:-vi} ${customShellFile}'
+    alias wreload='source ${commonShellFile}; source ${customShellFile}'
+    [[ -r ${commonShellFile} ]] && source ${commonShellFile}
+    [[ -r ${customShellFile} ]] && source ${customShellFile}
   '';
 
-  # Create the file from the template only when missing, so later edits are never overwritten.
-  home.activation.workShellFile = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-    if [ ! -e "${workShellFile}" ]; then
-      run mkdir -p "$(dirname "${workShellFile}")"
-      run install -m 644 ${../../resources/work/custom.zsh} "${workShellFile}"
+  # Seed the machine-local file once; preserve old local work customizations during migration.
+  home.activation.customShellFiles = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    if [ ! -e "${customShellFile}" ]; then
+      run mkdir -p "$(dirname "${customShellFile}")"
+      if [ -e "${legacyWorkShellFile}" ]; then
+        run cp "${legacyWorkShellFile}" "${customShellFile}"
+      else
+        run install -m 644 ${../../resources/work/custom.zsh} "${customShellFile}"
+      fi
     fi
   '';
 

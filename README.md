@@ -236,8 +236,11 @@ No language runtimes beyond these; use per-project environments.
 `docker` / `docker-compose` are wrappers for podman, so Makefiles keep working.
 `DOCKER_HOST` is set for Testcontainers etc. `podman login` stores credentials in Keychain.
 
-**Personal aliases:** `~/.config/zsh/work.zsh` is created on the first rebuild and never
-overwritten after that. `wedit` opens it, `wreload` reloads it.
+**Shell customizations:** `resources/zsh/common.zsh` is the shared layer linked into
+each machine. `~/.config/zsh/custom.zsh` holds local overrides; Home Manager seeds it
+once and preserves later edits. `cedit` opens the local file and `creload` reloads both.
+Use `commonreload` after changing the shared layer. The work profile keeps `wedit` and
+`wreload` as aliases for the local custom file and shared layer.
 
 ---
 

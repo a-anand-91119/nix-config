@@ -1,6 +1,8 @@
 { config, lib, pkgs, ... }:
 let
-  personalShellFile = lib.escapeShellArg "${config.home.homeDirectory}/.config/zsh/personal.zsh";
+  commonShellFile = lib.escapeShellArg "${config.home.homeDirectory}/.config/zsh/common.zsh";
+  customShellFile = lib.escapeShellArg "${config.home.homeDirectory}/.config/zsh/custom.zsh";
+  legacyPersonalShellFile = lib.escapeShellArg "${config.home.homeDirectory}/.config/zsh/personal.zsh";
 in
 {
   imports = [
@@ -11,19 +13,26 @@ in
   programs.fastfetch.enable = true;
   home.packages = [ pkgs.zsh-syntax-highlighting ];
   home.file.".nanorc".text = "include ${pkgs.nano}/share/nano/*.nanorc";
+  home.file.".config/zsh/common.zsh".source = ../../resources/zsh/common.zsh;
 
   programs.zsh.initContent = lib.mkOrder 1200 ''
-    pedit() { "''${(@z)''${EDITOR:-vi}}" ${personalShellFile}; }
-    alias preload=${lib.escapeShellArg "source ${personalShellFile}"}
-    if [[ -r ${personalShellFile} ]]; then
-      source ${personalShellFile}
-    fi
+    pedit() { "''${(@z)''${EDITOR:-vi}}" ${customShellFile}; }
+    alias cedit=${lib.escapeShellArg "\${EDITOR:-vi} ${customShellFile}"}
+    alias creload=${lib.escapeShellArg "source ${commonShellFile}; source ${customShellFile}"}
+    alias commonreload=${lib.escapeShellArg "source ${commonShellFile}"}
+    alias preload=${lib.escapeShellArg "source ${commonShellFile}; source ${customShellFile}"}
+    if [[ -r ${commonShellFile} ]]; then source ${commonShellFile}; fi
+    if [[ -r ${customShellFile} ]]; then source ${customShellFile}; fi
   '';
 
-  home.activation.personalShellFile = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-    if [[ ! -e ${personalShellFile} && ! -L ${personalShellFile} ]]; then
-      run mkdir -p "$(dirname ${personalShellFile})"
-      run touch ${personalShellFile}
+  home.activation.customShellFiles = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    if [[ ! -e ${customShellFile} && ! -L ${customShellFile} ]]; then
+      run mkdir -p "$(dirname ${customShellFile})"
+      if [[ -e ${legacyPersonalShellFile} ]]; then
+        run cp ${legacyPersonalShellFile} ${customShellFile}
+      else
+        run install -m 644 ${../../resources/personal/custom.zsh} ${customShellFile}
+      fi
     fi
   '';
 

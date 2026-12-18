@@ -1,9 +1,8 @@
 # Work-only shell customizations: your own aliases and functions.
 #
-# This file lives outside the Nix repo (~/.config/zsh/work.zsh). Nix creates it
-# once from the template resources/work/custom.zsh and then never touches it
-# again, so edit it freely. Every new interactive zsh sources it. Apply changes
-# to the current terminal with `wreload`; open it with `wedit`.
+# This file seeds the machine-local ~/.config/zsh/custom.zsh once. Home Manager
+# never overwrites that file, so edit it freely. Shared customizations live in
+# resources/zsh/common.zsh. Apply changes with `wreload`; open the file with `wedit`.
 
 # --- AWS Session Manager helpers ----------------------------------------------
 # Everything below the helpers is a one-liner that calls them. To add a new
@@ -48,13 +47,13 @@ _ssm_forward() {
 #   ssm-open-dental [instance-id] [remote-port] [local-port] [region]
 # Then connect your RDP client to localhost:<local-port>.
 ssm-open-dental() {
-  _ssm_forward "${4:-us-east-2}" "${1:-i-03f2cc1d48678c742}" "${2:-3389}" "${3:-13389}"
+  _ssm_forward "${4:-us-east-2}" "${1:-i-03f2cc1d48678c742}" "${2:-3389}" "${3:-13389}" needletail-dev
 }
 
 # Open a tunnel to the OCR host, then connect to localhost:5483.
 #   ssm-ocr
 ssm-ocr() {
-  _ssm_forward us-west-1 i-01356768d4dac0898 5483 5483
+  _ssm_forward us-west-1 i-01356768d4dac0898 5483 5483 needletail-dev
 }
 
 # Open a shell on the staging diagnostics server.
