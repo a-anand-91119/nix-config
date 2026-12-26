@@ -24,6 +24,14 @@
     sessionVariables.XDG_CONFIG_HOME = "${config.home.homeDirectory}/.config";
   };
 
+  # Use real app bundles for Finder and Spotlight on every Mac. Our older
+  # stateVersion otherwise enables linkApps, which conflicts with an existing
+  # copyApps directory when switching profiles. Home Manager migrates old links.
+  targets.darwin = {
+    linkApps.enable = false;
+    copyApps.enable = true;
+  };
+
   programs = {
     home-manager.enable = true;
     zoxide.enable = true;
