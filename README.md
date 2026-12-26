@@ -188,6 +188,13 @@ coming back, fix the tap list there instead.
 A dotfile already exists where Home Manager wants to write. Back up or move that file,
 then run `dr` again.
 
+If the path is `~/Applications/Home Manager Apps` and `cmp` reports "Is a directory",
+Home Manager is trying to replace a copied-app directory with a symlink. Both profiles
+explicitly use `targets.darwin.copyApps` in `home.nix` to keep the app folder compatible
+and make apps visible to Spotlight, even with the older `home.stateVersion`. Rebuild
+from the updated checkout; no manual removal or `force = true` is needed. Keep personal
+apps outside this managed folder, since Home Manager synchronizes its contents.
+
 ### Alacritty `Brew bundle failed` / cask disabled
 
 The Homebrew Alacritty cask is disabled (it fails Gatekeeper), so a fresh Brew install of
